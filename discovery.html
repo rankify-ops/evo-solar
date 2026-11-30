@@ -555,6 +555,21 @@ function hasBattery(a) { return a.battery && a.battery[0] && a.battery[0].starts
         Notes: d.notes || '', 'Source Page': window.location.href,
         'Discovery Answers': summary
       };
+      // A copy into Evo's Enquiries in their Rankify dashboard, as well as the email:
+      // every answer under the heading it was asked under.
+      var rk = Promise.resolve();
+      try {
+        var rkDetails = [];
+        rows().forEach(function(r) {
+          r.items.forEach(function(x) {
+            if (x[1] && rkDetails.length < 150) rkDetails.push({ section: String(r.title).slice(0, 120), label: String(x[0]).slice(0, 200), value: String(x[1]).slice(0, 4000) });
+          });
+        });
+        rk = fetch('https://app.rankify.com.au/api/public/sites/bb01ad88-7563-454e-aa94-c16b0ed67481/enquiries', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name.slice(0, 120), email: (d.email || '').slice(0, 200) || null, phone: (d.phone || '').slice(0, 60) || null, item: 'Home Energy Discovery', page: window.location.href.slice(0, 500), details: rkDetails })
+        }).catch(function() {});
+      } catch (e) {}
       var res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(payload)
@@ -562,6 +577,7 @@ function hasBattery(a) { return a.battery && a.battery[0] && a.battery[0].starts
       var out = await res.json().catch(function() { return {}; });
       if (!res.ok || !(out.success === true || out.success === 'true')) throw new Error(out.message || 'send failed');
       try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      await Promise.race([rk, new Promise(function(r) { setTimeout(r, 3000); })]);
       window.location.href = '/thank-you.html';
     } catch (e) {
       err.innerHTML = 'Sorry, we couldn\'t send that. Please try again or call <a href="tel:0411375484" style="color:#c0504d;font-weight:600">0411 375 484</a>.';
