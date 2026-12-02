@@ -254,7 +254,7 @@ const SECTIONS = [
   ] },
   { id: 'budget', title: 'Budget and decision', blurb: 'No commitment – this just helps us bring the right options.', questions: [
     { id: 'stage', q: 'Where are you in your decision?', choices: ['Ready to proceed', 'Comparing quotes', 'Gathering information', 'Just exploring', 'Not sure'] },
-    { id: 'budget', q: 'What total budget are you comfortable with?', choices: ['Under $5,000', '$5,000–$9,999', '$10,000–$14,999', '$15,000–$19,999', '$20,000–$29,999', '$30,000–$49,999', '$50,000+', 'Need guidance / flexible'] },
+    { id: 'budget', q: 'What total budget are you comfortable with?', hint: 'We need to get a clear understanding of how much capital we can allocate to achieving your goals. Can you please indicate the range below as a suitable amount that you would like to allocate to achieve these goals?', choices: ['Under $5,000', '$5,000–$9,999', '$10,000–$14,999', '$15,000–$19,999', '$20,000–$29,999', '$30,000–$49,999', '$50,000+'] },
     { id: 'stages', q: 'Would you like the work done in stages?', choices: ['All at once', 'In stages', 'Open to either', 'Not sure'] },
     { id: 'quotes', q: 'Are you getting other quotes?', choices: ['Yes – already have quotes', 'Yes – planning to', 'No', 'Not decided'] },
     { id: 'decider', q: 'Who will make the final decision?', choices: ['Just me', 'Me and my partner', 'Household / family', 'Property owner / landlord', 'Business partners / other'] },
@@ -301,7 +301,7 @@ function hasBattery(a) { return a.battery && a.battery[0] && a.battery[0].starts
     sec.questions.forEach((q) => {
       const box = document.createElement('div'); box.className = 'q'; box.dataset.q = q.id;
       const STACK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
-      box.innerHTML = `<h3 id="h-${q.id}">${esc(q.q)}</h3>` + (q.rank ? `<span class="pill">${STACK} Choose as many as you like – tap in order of importance (1 = most important)</span>`
+      box.innerHTML = `<h3 id="h-${q.id}">${esc(q.q)}</h3>` + (q.hint ? `<p class="hint">${esc(q.hint)}</p>` : '') + (q.rank ? `<span class="pill">${STACK} Choose as many as you like – tap in order of importance (1 = most important)</span>`
         : q.multi ? `<span class="pill">${STACK} Choose as many as you like</span>` : '');
       const opts = document.createElement('div'); opts.className = 'opts' + (q.compact ? ' compact' : '');
       opts.setAttribute('role', q.multi ? 'group' : 'radiogroup'); opts.setAttribute('aria-labelledby', 'h-' + q.id);
